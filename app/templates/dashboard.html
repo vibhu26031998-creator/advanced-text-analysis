@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+  <a href="/new-analysis" class="btn btn-primary">+ New Analysis</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-4">
+  <div class="card stat-card">
+    <div class="label">Total Datasets</div>
+    <div class="value">{{ total_datasets }}</div>
+    <div class="sub">All analyses you've run</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Total Segments</div>
+    <div class="value">{{ total_segments }}</div>
+    <div class="sub">Across all datasets</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Analyses Completed</div>
+    <div class="value">{{ analyses_completed }}</div>
+    <div class="sub">Finished processing</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Avg. Confidence</div>
+    <div class="value">{{ (avg_confidence * 100) | round(1) }}%</div>
+    <div class="sub">Sentiment confidence</div>
+  </div>
+</div>
+
+<div class="grid grid-3 mt-24">
+  <div class="card stat-card">
+    <div class="label">Positive Segments</div>
+    <div class="value" style="color:var(--positive)">{{ sentiment_counts.positive }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Negative Segments</div>
+    <div class="value" style="color:var(--negative)">{{ sentiment_counts.negative }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Neutral Segments</div>
+    <div class="value" style="color:var(--neutral)">{{ sentiment_counts.neutral }}</div>
+  </div>
+</div>
+
+<div class="grid grid-2 mt-24" style="align-items:stretch;">
+  <div class="card">
+    <h3>Sentiment Distribution</h3>
+    {% if sentiment_counts.positive + sentiment_counts.negative + sentiment_counts.neutral > 0 %}
+    <canvas id="sentimentChart" height="200"></canvas>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">◔</div>
+      <h3>No analysis yet</h3>
+      <p>Upload a dataset or enter text to begin.</p>
+      <a href="/new-analysis" class="btn btn-primary btn-sm mt-8">New Analysis</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Quick Actions</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+      <a href="/new-analysis" class="btn btn-secondary">✎ New Analysis</a>
+      <a href="/new-analysis" class="btn btn-secondary">⭱ Upload Dataset</a>
+      <a href="/new-analysis" class="btn btn-secondary">≡ Analyze Text</a>
+      <a href="/history" class="btn btn-secondary">▤ View Reports</a>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Recent Analyses</div>
+<div class="card" style="padding:0;">
+  {% if recent %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Dataset</th><th>Source</th><th>Status</th><th>Segments</th><th>Sentiment</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>
+      {% for d in recent %}
+      <tr class="clickable" onclick="window.location='{{ '/results/' ~ d.id if d.status.value == 'completed' else '/processing/' ~ d.id }}'">
+        <td data-label="Dataset">{{ d.name }}</td>
+        <td data-label="Source">{{ d.source_type }}</td>
+        <td data-label="Status"><span class="badge badge-status-{{ d.status.value }}">{{ d.status.value }}</span></td>
+        <td data-label="Segments">{{ d.total_segments }}</td>
+        <td data-label="Sentiment">{% if d.overall_sentiment %}<span class="badge badge-{{ d.overall_sentiment }}">{{ d.overall_sentiment }}</span>{% else %}—{% endif %}</td>
+        <td data-label="Uploaded">{{ d.upload_date.strftime('%b %d, %Y %H:%M') }}</td>
+        <td></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">▤</div>
+    <h3>No previous analyses found</h3>
+    <p>Your recent datasets will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if sentiment_counts.positive + sentiment_counts.negative + sentiment_counts.neutral > 0 %}
+new Chart(document.getElementById('sentimentChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Positive', 'Negative', 'Neutral'],
+    datasets: [{
+      data: [{{ sentiment_counts.positive }}, {{ sentiment_counts.negative }}, {{ sentiment_counts.neutral }}],
+      backgroundColor: ['#1fa97a', '#e5484d', '#8a92b2'],
+      borderWidth: 0,
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } }, cutout: '65%' }
+});
+{% endif %}
+</script>
+{% endblock %}

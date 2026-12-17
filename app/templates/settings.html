@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Settings — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+{% if message %}<div class="auth-success">{{ message }}</div>{% endif %}
+{% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Profile</h3>
+    <form method="post" action="/settings/profile">
+      <div class="field"><label>Name</label><input type="text" name="name" value="{{ user.name }}" required></div>
+      <div class="field"><label>Email</label><input type="email" value="{{ user.email }}" disabled></div>
+      <button type="submit" class="btn btn-primary">Save Profile</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Security</h3>
+    <form method="post" action="/settings/password">
+      <div class="field"><label>Current password</label><input type="password" name="current_password" required></div>
+      <div class="field"><label>New password</label><input type="password" name="new_password" required minlength="8"></div>
+      <button type="submit" class="btn btn-primary">Change Password</button>
+    </form>
+    <div class="help-text mt-16">Sessions are signed JWTs stored in an HTTP-only cookie. Logging out or changing your password does not need to invalidate other sessions in this build — a production deployment would add a session/token revocation list.</div>
+  </div>
+</div>
+
+<div class="card mt-24">
+  <h3>Analysis Defaults</h3>
+  <p class="text-muted">Default preprocessing, segmentation, and model settings are configured per-analysis on the <a href="/new-analysis" style="color:var(--primary);">New Analysis</a> page, or via <code>Use Recommended Settings</code> there. Account-wide defaults can be added to <code>app/schemas.py: AnalysisConfig</code>.</p>
+</div>
+{% endblock %}

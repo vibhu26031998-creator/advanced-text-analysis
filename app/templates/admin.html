@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="grid grid-4">
+  <div class="card stat-card"><div class="label">Total Users</div><div class="value">{{ total_users }}</div></div>
+  <div class="card stat-card"><div class="label">Active Users</div><div class="value">{{ active_users }}</div></div>
+  <div class="card stat-card"><div class="label">Total Datasets</div><div class="value">{{ total_datasets }}</div></div>
+  <div class="card stat-card"><div class="label">Total Analyses</div><div class="value">{{ total_analyses }}</div></div>
+</div>
+
+<div class="card mt-24 stat-card" style="max-width:320px;">
+  <div class="label">Avg. Processing Time</div>
+  <div class="value">{{ avg_processing }}s</div>
+  <div class="sub">Across all completed analyses</div>
+</div>
+
+<div class="section-title">User Management</div>
+<div class="card">
+  <details>
+    <summary style="cursor:pointer;font-weight:600;">+ Add user</summary>
+    <form method="post" action="/admin/users/add" class="grid grid-2 mt-16" style="align-items:end;">
+      <div class="field"><label>Name</label><input type="text" name="name" required></div>
+      <div class="field"><label>Email</label><input type="email" name="email" required></div>
+      <div class="field"><label>Password</label><input type="password" name="password" required minlength="8"></div>
+      <div class="field">
+        <label>Role</label>
+        <select name="role">
+          {% for r in roles %}<option value="{{ r }}">{{ r.replace('_',' ') }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Add User</button>
+    </form>
+  </details>
+</div>
+
+<div class="card mt-16" style="padding:0;">
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td data-label="Name">{{ u.name }}</td>
+        <td data-label="Email">{{ u.email }}</td>
+        <td data-label="Role">
+          <form method="post" action="/admin/users/{{ u.id }}/role" style="display:inline-flex;gap:6px;align-items:center;">
+            <select name="role" onchange="this.form.submit()" {% if u.id == user.id %}disabled{% endif %}>
+              {% for r in roles %}<option value="{{ r }}" {% if u.role.value == r %}selected{% endif %}>{{ r.replace('_',' ') }}</option>{% endfor %}
+            </select>
+          </form>
+        </td>
+        <td data-label="Status">{% if u.is_active %}<span class="badge badge-status-completed">active</span>{% else %}<span class="badge badge-status-failed">inactive</span>{% endif %}</td>
+        <td data-label="Joined">{{ u.created_at.strftime('%b %d, %Y') }}</td>
+        <td data-label="Actions">
+          <div class="flex gap-8">
+            <form method="post" action="/admin/users/{{ u.id }}/toggle-active">
+              <button class="btn btn-ghost btn-sm" {% if u.id == user.id %}disabled{% endif %}>{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+            </form>
+            <form method="post" action="/admin/users/{{ u.id }}/delete" onsubmit="return confirm('Delete this user?');">
+              <button class="btn btn-danger btn-sm" {% if u.id == user.id %}disabled{% endif %}>Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="section-title">NLP Settings</div>
+<div class="card text-sm text-muted">
+  These are configured via environment variables (<code>.env</code>) and applied to every new analysis:
+  <ul>
+    <li><strong>MODEL_NAME</strong> — primary sentiment transformer, with automatic VADER fallback</li>
+    <li><strong>EMBEDDING_MODEL_NAME</strong> — primary Sentence-Transformers model, with automatic TF-IDF cosine fallback</li>
+    <li>Default topic count, segmentation mode, and preprocessing steps are chosen per-analysis on the New Analysis page</li>
+  </ul>
+</div>
+{% endblock %}

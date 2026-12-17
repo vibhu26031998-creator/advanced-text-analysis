@@ -1,0 +1,48 @@
+<div class="card mt-16">
+  <div class="flex justify-between items-center">
+    <h3>Analysis Configuration</h3>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="useRecommended(this)">Use Recommended Settings</button>
+  </div>
+
+  <div class="grid grid-2 mt-16">
+    <div>
+      <div class="section-title" style="margin-top:0;">Preprocessing</div>
+      <label class="checkbox-row"><input type="checkbox" name="normalize_case" checked> Normalize case</label>
+      <label class="checkbox-row"><input type="checkbox" name="remove_punctuation" checked> Remove punctuation</label>
+      <label class="checkbox-row"><input type="checkbox" name="remove_special_chars" checked> Remove special characters</label>
+      <label class="checkbox-row"><input type="checkbox" name="remove_html" checked> Remove HTML</label>
+      <label class="checkbox-row"><input type="checkbox" name="remove_stopwords" checked> Remove stop words</label>
+      <label class="checkbox-row"><input type="checkbox" name="lemmatize" checked> Lemmatization</label>
+
+      <div class="section-title">Segmentation</div>
+      <div class="field">
+        <select name="segmentation_mode">
+          <option value="sentence" selected>Sentence</option>
+          <option value="paragraph">Paragraph</option>
+          <option value="custom">Custom segment size</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Custom segment size (words)</label>
+        <input type="number" name="custom_segment_size" value="40" min="5" max="500">
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-top:0;">Feature Extraction</div>
+      <label class="checkbox-row"><input type="checkbox" name="use_tfidf" checked> TF-IDF</label>
+      <label class="checkbox-row"><input type="checkbox" name="use_embeddings" checked> BERT / Sentence Embeddings</label>
+
+      <div class="section-title">Analysis</div>
+      <label class="checkbox-row"><input type="checkbox" name="analyze_sentiment" checked> Sentiment</label>
+      <label class="checkbox-row"><input type="checkbox" name="analyze_keywords" checked> Keywords</label>
+      <label class="checkbox-row"><input type="checkbox" name="analyze_topics" checked> Topics</label>
+      <label class="checkbox-row"><input type="checkbox" name="analyze_similarity" checked> Semantic similarity</label>
+
+      <div class="field mt-16">
+        <label>Number of topics (1–20)</label>
+        <input type="number" name="topic_count" value="5" min="1" max="20">
+      </div>
+    </div>
+  </div>
+</div>

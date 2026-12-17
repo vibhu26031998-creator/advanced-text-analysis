@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Processing — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}Processing{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:620px;margin:40px auto;text-align:center;">
+  <div class="spinner" style="width:28px;height:28px;border-width:3px;margin-bottom:16px;"></div>
+  <h2 id="stageLabel">Ingesting text…</h2>
+  <p class="text-muted" id="datasetName">{{ dataset.name }}</p>
+
+  <div class="progress-track mt-16">
+    <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+  </div>
+  <div class="flex justify-between text-sm text-muted mt-8">
+    <span id="percentLabel">0%</span>
+    <span id="elapsedLabel">0s elapsed</span>
+  </div>
+
+  <div class="divider"></div>
+  <div class="text-sm text-muted" style="text-align:left;">
+    <div>1. Ingesting text &nbsp;·&nbsp; 2. Cleaning text &nbsp;·&nbsp; 3. Segmenting text</div>
+    <div>4. Tokenizing &nbsp;·&nbsp; 5. Removing stop words &nbsp;·&nbsp; 6. Lemmatizing</div>
+    <div>7. Extracting features &nbsp;·&nbsp; 8. Sentiment analysis &nbsp;·&nbsp; 9. Keywords</div>
+    <div>10. Topics &nbsp;·&nbsp; 11. Visualizations &nbsp;·&nbsp; 12. Saving results</div>
+  </div>
+
+  <div id="errorBox" style="display:none;" class="auth-error mt-16"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const datasetId = {{ dataset.id }};
+const start = Date.now();
+
+async function poll(){
+  try {
+    const res = await fetch(`/analysis/${datasetId}/status`);
+    const data = await res.json();
+
+    document.getElementById('stageLabel').textContent = data.stage || 'Processing…';
+    document.getElementById('progressFill').style.width = (data.percent || 0) + '%';
+    document.getElementById('percentLabel').textContent = (data.percent || 0) + '%';
+    document.getElementById('elapsedLabel').textContent = Math.round((Date.now() - start)/1000) + 's elapsed';
+
+    if (data.status === 'completed') {
+      window.location = `/results/${datasetId}`;
+      return;
+    }
+    if (data.status === 'failed') {
+      const box = document.getElementById('errorBox');
+      box.style.display = 'block';
+      box.textContent = 'Analysis failed: ' + (data.error || 'Unknown error.');
+      return;
+    }
+    setTimeout(poll, 900);
+  } catch (e) {
+    setTimeout(poll, 1500);
+  }
+}
+poll();
+</script>
+{% endblock %}

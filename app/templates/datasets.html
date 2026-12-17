@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Datasets — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}Datasets{% endblock %}
+{% block topbar_actions %}<a href="/new-analysis" class="btn btn-primary">+ New Analysis</a>{% endblock %}
+
+{% block content %}
+<div class="card" style="padding:0;">
+  {% if datasets %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Dataset</th><th>Source</th><th>Uploaded</th><th>Uploaded By</th><th>Segments</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in datasets %}
+      <tr>
+        <td data-label="Dataset">{{ d.name }}</td>
+        <td data-label="Source">{{ d.source_type }}</td>
+        <td data-label="Uploaded">{{ d.upload_date.strftime('%b %d, %Y %H:%M') }}</td>
+        <td data-label="Uploaded By">{{ d.owner.name if d.owner else '—' }}</td>
+        <td data-label="Segments">{{ d.total_segments }}</td>
+        <td data-label="Status"><span class="badge badge-status-{{ d.status.value }}">{{ d.status.value }}</span></td>
+        <td data-label="Actions">
+          <div class="flex gap-8" style="flex-wrap:wrap;">
+            {% if d.status.value == 'completed' %}
+            <a class="btn btn-secondary btn-sm" href="/results/{{ d.id }}">View</a>
+            {% else %}
+            <a class="btn btn-secondary btn-sm" href="/processing/{{ d.id }}">Status</a>
+            {% endif %}
+            <button class="btn btn-ghost btn-sm" onclick="renameDataset({{ d.id }}, '{{ d.name|replace("'", "\\'") }}')">Rename</button>
+            <a class="btn btn-ghost btn-sm" href="/datasets/{{ d.id }}/download">Download</a>
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete({{ d.id }})">Delete</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">▤</div>
+    <h3>No datasets yet</h3>
+    <p>Upload a dataset or enter text to begin.</p>
+    <a href="/new-analysis" class="btn btn-primary btn-sm mt-8">New Analysis</a>
+  </div>
+  {% endif %}
+</div>
+
+<form id="renameForm" method="post" style="display:none;">
+  <input type="text" name="name" id="renameInput">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function renameDataset(id, currentName){
+  const newName = prompt('Rename dataset:', currentName);
+  if (newName && newName.trim()) {
+    const form = document.getElementById('renameForm');
+    form.action = `/datasets/${id}/rename`;
+    document.getElementById('renameInput').value = newName.trim();
+    form.submit();
+  }
+}
+function confirmDelete(id){
+  if (confirm('Delete this dataset and all of its analysis results? This cannot be undone.')) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = `/datasets/${id}/delete`;
+    document.body.appendChild(form);
+    form.submit();
+  }
+}
+</script>
+{% endblock %}

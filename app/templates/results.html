@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Results — {{ dataset.name }}{% endblock %}
+{% block page_title %}{{ dataset.name }}{% endblock %}
+{% block topbar_actions %}
+  <span class="badge badge-status-{{ dataset.status.value }}">{{ dataset.status.value }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-4">
+  <div class="card stat-card"><div class="label">Total Words</div><div class="value">{{ dataset.total_words }}</div></div>
+  <div class="card stat-card"><div class="label">Total Segments</div><div class="value">{{ dataset.total_segments }}</div></div>
+  <div class="card stat-card"><div class="label">Total Tokens</div><div class="value">{{ dataset.total_tokens }}</div></div>
+  <div class="card stat-card"><div class="label">Overall Sentiment</div><div class="value"><span class="badge badge-{{ dataset.overall_sentiment }}">{{ dataset.overall_sentiment }}</span></div></div>
+</div>
+
+<div class="tabs mt-24" id="resultTabs">
+  <div class="tab active" data-target="tab-overview">Overview</div>
+  <div class="tab" data-target="tab-segments">Segments</div>
+  <div class="tab" data-target="tab-sentiment">Sentiment</div>
+  <div class="tab" data-target="tab-keywords">Keywords</div>
+  <div class="tab" data-target="tab-topics">Topics</div>
+  <div class="tab" data-target="tab-features">Features</div>
+  <div class="tab" data-target="tab-similarity">Similarity</div>
+  <div class="tab" data-target="tab-visualizations">Visualizations</div>
+  <div class="tab" data-target="tab-reports">Reports</div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Dataset Information</h3>
+      <table>
+        <tr><td>Source type</td><td style="text-align:right;">{{ dataset.source_type }}</td></tr>
+        <tr><td>Uploaded</td><td style="text-align:right;">{{ dataset.upload_date.strftime('%b %d, %Y %H:%M') }}</td></tr>
+        <tr><td>Processing time</td><td style="text-align:right;">{{ dataset.processing_time_seconds }}s</td></tr>
+        <tr><td>Unique tokens</td><td style="text-align:right;">{{ dataset.unique_tokens }}</td></tr>
+        <tr><td>Sentiment method</td><td style="text-align:right;">{{ dataset.sentiment_method }}</td></tr>
+        <tr><td>Embedding method</td><td style="text-align:right;">{{ dataset.embedding_method }}</td></tr>
+        <tr><td>Topic method</td><td style="text-align:right;">{{ dataset.topic_method }}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Sentiment Breakdown</h3>
+      <canvas id="overviewSentimentChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- SEGMENTS -->
+<div class="tab-panel" id="tab-segments">
+  <div class="card">
+    <div class="flex justify-between items-center gap-12" style="flex-wrap:wrap;">
+      <input type="text" id="segSearch" placeholder="Search segments…" style="max-width:260px;">
+      <select id="segSentimentFilter" style="max-width:160px;">
+        <option value="">All sentiments</option>
+        <option value="positive">Positive</option>
+        <option value="negative">Negative</option>
+        <option value="neutral">Neutral</option>
+      </select>
+      <select id="segTopicFilter" style="max-width:200px;"><option value="">All topics</option></select>
+      <a class="btn btn-secondary btn-sm" href="/api/analysis/{{ dataset.id }}/segments/export.csv">⭳ Export CSV</a>
+    </div>
+
+    <div class="table-wrap mt-16">
+      <table>
+        <thead><tr><th onclick="sortBy('segment_index')">ID</th><th>Segment</th><th onclick="sortBy('token_count')">Tokens</th><th onclick="sortBy('sentiment')">Sentiment</th><th onclick="sortBy('confidence')">Confidence</th><th>Topic</th><th>Keywords</th></tr></thead>
+        <tbody id="segTableBody"></tbody>
+      </table>
+    </div>
+    <div class="flex justify-between items-center mt-16">
+      <span class="text-sm text-muted" id="segPageInfo"></span>
+      <div class="flex gap-8">
+        <button class="btn btn-secondary btn-sm" onclick="prevPage()">Previous</button>
+        <button class="btn btn-secondary btn-sm" onclick="nextPage()">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEGMENT DETAIL MODAL -->
+<div id="segModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(20,26,46,.45);z-index:100;align-items:center;justify-content:center;padding:20px;">
+  <div class="card" style="max-width:640px;width:100%;max-height:85vh;overflow-y:auto;">
+    <div class="flex justify-between items-center">
+      <h3 id="modalTitle">Segment</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- SENTIMENT -->
+<div class="tab-panel" id="tab-sentiment">
+  <div class="grid grid-2">
+    <div class="card"><h3>Sentiment Distribution</h3><canvas id="sentDistChart" height="220"></canvas></div>
+    <div class="card"><h3>Confidence by Segment</h3><canvas id="sentBySegChart" height="220"></canvas></div>
+  </div>
+</div>
+
+<!-- KEYWORDS -->
+<div class="tab-panel" id="tab-keywords">
+  <div class="card">
+    <h3>Top Keywords</h3>
+    <canvas id="keywordChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- TOPICS -->
+<div class="tab-panel" id="tab-topics">
+  <div class="grid grid-2">
+    <div class="card"><h3>Topic Distribution</h3><canvas id="topicDistChart" height="220"></canvas></div>
+    <div class="card"><h3>Topic Trend</h3><canvas id="topicTrendChart" height="220"></canvas></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="tab-panel" id="tab-features">
+  <div class="card">
+    <h3>TF-IDF / Embedding Summary</h3>
+    <p class="text-muted">Embedding method: <strong>{{ dataset.embedding_method }}</strong></p>
+    <p class="text-muted">Feature extraction uses scikit-learn TF-IDF (unigrams + bigrams) across all {{ dataset.total_segments }} segments. Per-segment top terms are visible in the Segments tab detail panel.</p>
+  </div>
+</div>
+
+<!-- SIMILARITY -->
+<div class="tab-panel" id="tab-similarity">
+  <div class="card">
+    <h3>Semantic Similarity</h3>
+    <p class="text-muted">Select a segment in the <strong>Segments</strong> tab and open its detail panel to see the most similar segments in this dataset.</p>
+  </div>
+</div>
+
+<!-- VISUALIZATIONS -->
+<div class="tab-panel" id="tab-visualizations">
+  <div class="grid grid-2">
+    <div class="card"><h3>Word Cloud</h3><div id="wordCloud" class="wordcloud"></div></div>
+    <div class="card"><h3>Segment Length Distribution</h3><canvas id="segLenChart" height="220"></canvas></div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="tab-panel" id="tab-reports">
+  <div class="card">
+    <h3>Generate Report</h3>
+    <p class="text-muted">Reports are built directly from this dataset's stored analysis results.</p>
+    <form method="post" action="/reports/{{ dataset.id }}/generate" class="mt-16">
+      <button type="submit" class="btn btn-primary">Generate Report</button>
+    </form>
+    <div class="flex gap-8 mt-16">
+      <a class="btn btn-secondary" href="/reports/{{ dataset.id }}/pdf">⭳ Download PDF</a>
+      <a class="btn btn-secondary" href="/reports/{{ dataset.id }}/docx">⭳ Download DOCX</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const DATASET_ID = {{ dataset.id }};
+const SENTIMENT_COUNTS = {
+  positive: {{ dataset.positive_pct }}, negative: {{ dataset.negative_pct }}, neutral: {{ dataset.neutral_pct }}
+};
+</script>
+<script src="/static/js/results.js"></script>
+{% endblock %}

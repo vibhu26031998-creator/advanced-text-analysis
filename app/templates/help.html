@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Help — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}Help{% endblock %}
+
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Getting started</h3>
+    <ol style="padding-left:18px;color:var(--text);">
+      <li>Go to <strong>New Analysis</strong>.</li>
+      <li>Paste text, upload a TXT/CSV/JSON file, or provide a URL.</li>
+      <li>Adjust the analysis configuration, or click <em>Use Recommended Settings</em>.</li>
+      <li>Click Analyze — you'll see a live progress screen.</li>
+      <li>Explore results across the Overview, Segments, Sentiment, Keywords, Topics, Features, Similarity, and Visualizations tabs.</li>
+      <li>Generate a PDF or DOCX report from the Reports tab.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>How sentiment & topics are computed</h3>
+    <p class="text-muted">Sentiment uses a transformer model when available, and automatically falls back to NLTK's VADER lexicon analyzer if the model can't be loaded — the method used is always shown in the Overview tab. Topics are discovered with NMF (or LDA as a fallback) over TF-IDF features; topic labels are generated from each topic's actual top terms, never hard-coded.</p>
+  </div>
+  <div class="card">
+    <h3>Roles</h3>
+    <ul style="padding-left:18px;color:var(--text);">
+      <li><strong>Administrator</strong> — manages users, views system statistics.</li>
+      <li><strong>Data Analyst</strong> — uploads datasets, runs and configures analyses, downloads reports.</li>
+      <li><strong>Business User</strong> — views dashboards, reports, and visualizations.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Troubleshooting</h3>
+    <p class="text-muted">If a file upload fails validation, or a URL can't be reached, you'll see a plain-language error message — raw errors are never shown. If an analysis fails partway through, its status will show as <em>Failed</em> in Datasets/History with a short reason.</p>
+  </div>
+</div>
+{% endblock %}

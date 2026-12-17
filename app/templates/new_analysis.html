@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}New Analysis — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}New Analysis{% endblock %}
+
+{% block content %}
+<div class="tabs" id="inputTabs">
+  <div class="tab active" data-target="panel-text">Enter Text</div>
+  <div class="tab" data-target="panel-upload">Upload Dataset</div>
+  <div class="tab" data-target="panel-url">Analyze from URL</div>
+</div>
+
+<!-- ===== TEXT INPUT ===== -->
+<div class="tab-panel active" id="panel-text">
+  <form method="post" action="/analysis/text" id="textForm">
+    <div class="card">
+      <div class="field">
+        <label>Dataset name</label>
+        <input type="text" name="dataset_name" placeholder="e.g. Customer Feedback Batch 1" value="Pasted Text Analysis">
+      </div>
+      <div class="field">
+        <label>Text</label>
+        <textarea name="text" id="textInput" rows="10" placeholder="Paste any English paragraph or document here…" oninput="updateCounts()"></textarea>
+        <div class="flex justify-between mt-8 text-sm text-muted">
+          <span><span id="charCount">0</span> characters · <span id="wordCount">0</span> words · <span id="sentCount">0</span> sentences</span>
+          <span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('textInput').value='';updateCounts();">Clear</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="fillSample()">Try Sample Text</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    {% include "_analysis_config.html" %}
+
+    <button type="submit" class="btn btn-primary mt-16" id="analyzeTextBtn">Analyze Text →</button>
+  </form>
+</div>
+
+<!-- ===== FILE UPLOAD ===== -->
+<div class="tab-panel" id="panel-upload">
+  <form method="post" action="/analysis/upload" enctype="multipart/form-data" id="uploadForm">
+    <div class="card">
+      <div class="field">
+        <label>Dataset name (optional)</label>
+        <input type="text" name="dataset_name" placeholder="Defaults to file name">
+      </div>
+      <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size:26px;">⭱</div>
+        <div style="font-weight:600;margin-top:6px;">Drag & drop a file here, or click to browse</div>
+        <div class="text-sm text-muted mt-8">Accepted formats: TXT, CSV, JSON · up to 15MB</div>
+        <div id="fileNameDisplay" class="text-sm mt-8" style="font-weight:600;color:var(--primary);"></div>
+      </div>
+      <input type="file" id="fileInput" name="file" accept=".txt,.csv,.json" style="display:none" onchange="showFileName()">
+      <div class="flex gap-8 mt-16" id="fileActions" style="display:none;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="removeFile()">Remove File</button>
+      </div>
+    </div>
+
+    {% include "_analysis_config.html" %}
+
+    <button type="submit" class="btn btn-primary mt-16" id="analyzeUploadBtn" disabled>Analyze Dataset →</button>
+  </form>
+</div>
+
+<!-- ===== URL INPUT ===== -->
+<div class="tab-panel" id="panel-url">
+  <form method="post" action="/analysis/url" id="urlForm">
+    <div class="card">
+      <div class="field">
+        <label>Dataset name (optional)</label>
+        <input type="text" name="dataset_name" placeholder="Defaults to the URL">
+      </div>
+      <div class="field">
+        <label>Source URL</label>
+        <input type="url" name="url" required placeholder="https://example.com/article">
+        <div class="help-text">We'll fetch the page and extract readable text automatically. Invalid, blocked, or non-text URLs are reported clearly rather than failing silently.</div>
+      </div>
+    </div>
+
+    {% include "_analysis_config.html" %}
+
+    <button type="submit" class="btn btn-primary mt-16">Fetch & Analyze →</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/new_analysis.js"></script>
+{% endblock %}

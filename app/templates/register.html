@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create account — Advanced Text Segment Analysis</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="logo-row"><div class="logo">AT</div></div>
+    <h2>Create your account</h2>
+    <div class="sub">Start analyzing text in minutes</div>
+
+    {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/register">
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" name="name" required autofocus placeholder="Jane Doe">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="you@company.com">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required minlength="8" placeholder="At least 8 characters">
+      </div>
+      <div class="field">
+        <label>Account type</label>
+        <select name="role">
+          <option value="analyst">Data Analyst</option>
+          <option value="business_user">Business User / Stakeholder</option>
+        </select>
+        <div class="help-text">Administrator accounts are granted by an existing admin, not self-registered.</div>
+      </div>
+      <button class="btn btn-primary btn-block mt-8" type="submit">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="/login" style="color:var(--primary);font-weight:600;">Log in</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

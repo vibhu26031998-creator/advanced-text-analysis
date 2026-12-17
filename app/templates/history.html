@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Analysis History — Advanced Text Segment Analysis{% endblock %}
+{% block page_title %}Analysis History{% endblock %}
+
+{% block content %}
+<div class="card" style="padding:0;">
+  {% if datasets %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Analysis ID</th><th>Dataset</th><th>Date</th><th>User</th><th>Segments</th><th>Processing Time</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in datasets %}
+      <tr>
+        <td data-label="ID">#{{ d.id }}</td>
+        <td data-label="Dataset">{{ d.name }}</td>
+        <td data-label="Date">{{ d.upload_date.strftime('%b %d, %Y %H:%M') }}</td>
+        <td data-label="User">{{ d.owner.name if d.owner else '—' }}</td>
+        <td data-label="Segments">{{ d.total_segments }}</td>
+        <td data-label="Processing Time">{{ d.processing_time_seconds }}s</td>
+        <td data-label="Status"><span class="badge badge-status-{{ d.status.value }}">{{ d.status.value }}</span></td>
+        <td data-label="Actions">
+          <div class="flex gap-8" style="flex-wrap:wrap;">
+            {% if d.status.value == 'completed' %}
+            <a class="btn btn-secondary btn-sm" href="/results/{{ d.id }}">View Results</a>
+            <form method="post" action="/reports/{{ d.id }}/generate" style="display:inline;">
+              <button type="submit" class="btn btn-ghost btn-sm">Generate Report</button>
+            </form>
+            <a class="btn btn-ghost btn-sm" href="/datasets/{{ d.id }}/download">Download</a>
+            {% endif %}
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete({{ d.id }})">Delete</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">▤</div>
+    <h3>No previous analyses found</h3>
+    <p>Once you run an analysis, it will show up here so you can reopen it anytime.</p>
+    <a href="/new-analysis" class="btn btn-primary btn-sm mt-8">New Analysis</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDelete(id){
+  if (confirm('Delete this analysis? This cannot be undone.')) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = `/datasets/${id}/delete`;
+    document.body.appendChild(form);
+    form.submit();
+  }
+}
+</script>
+{% endblock %}

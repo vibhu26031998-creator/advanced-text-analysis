@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Advanced Text Segment Analysis</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="logo-row">
+      <div class="logo">AT</div>
+    </div>
+    <h2>Advanced Text Segment Analysis</h2>
+    <div class="sub">AI/NLP analytics for Industry 4.0 text data</div>
+
+    {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/login">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" required autofocus placeholder="you@company.com">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="••••••••">
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" name="remember_me" id="rm">
+        <label for="rm" style="margin:0;font-weight:500;color:var(--text);">Remember me</label>
+      </div>
+      <button class="btn btn-primary btn-block mt-8" type="submit">Log In</button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="#" onclick="alert('Password reset isn\'t wired up in this demo build — ask an administrator to reset it from the Admin Panel.'); return false;">Forgot password?</a>
+    </div>
+    <div class="auth-footer">
+      Don't have an account? <a href="/register" style="color:var(--primary);font-weight:600;">Create one</a>
+    </div>
+
+    <div class="demo-hint">
+      Demo login — admin: <code>admin@demo.local</code> / analyst: <code>analyst@demo.local</code><br>
+      password for both: <code>ChangeMe123!</code>
+    </div>
+  </div>
+</div>
+</body>
+</html>

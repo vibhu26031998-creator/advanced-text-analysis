@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Advanced Text Segment Analysis{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">AT</div>
+      <div class="name">Advanced Text<br><small>Segment Analysis</small></div>
+    </div>
+
+    <nav class="nav-section">
+      <a class="nav-link {% if request.url.path == '/' %}active{% endif %}" href="/"><span>Dashboard</span></a>
+      <a class="nav-link {% if request.url.path == '/new-analysis' %}active{% endif %}" href="/new-analysis"><span>New Analysis</span></a>
+      <a class="nav-link {% if request.url.path == '/new-analysis' %}active{% endif %}" href="/new-analysis"><span>Text Analyzer</span></a>
+      <a class="nav-link {% if request.url.path == '/datasets' %}active{% endif %}" href="/datasets"><span>Datasets</span></a>
+      <a class="nav-link {% if request.url.path == '/history' %}active{% endif %}" href="/history"><span>Analysis History</span></a>
+      <a class="nav-link {% if '/results' in request.url.path %}active{% endif %}" href="/history"><span>Results</span></a>
+      <a class="nav-link {% if '/results' in request.url.path %}active{% endif %}" href="/history"><span>Reports</span></a>
+      <a class="nav-link {% if '/results' in request.url.path %}active{% endif %}" href="/history"><span>Visualizations</span></a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="label">Account</div>
+      <a class="nav-link {% if request.url.path == '/settings' %}active{% endif %}" href="/settings"><span>Settings</span></a>
+      {% if user and user.role.value == 'admin' %}
+      <a class="nav-link {% if request.url.path == '/admin' %}active{% endif %}" href="/admin"><span>Admin Panel</span></a>
+      {% endif %}
+      <a class="nav-link {% if request.url.path == '/help' %}active{% endif %}" href="/help"><span>Help</span></a>
+    </nav>
+
+    <div class="sidebar-footer">
+      {% if user %}
+      <div class="user-chip">
+        <div class="avatar">{{ user.name[:1]|upper }}</div>
+        <div class="meta">
+          <div class="n">{{ user.name }}</div>
+          <div class="r">{{ user.role.value.replace('_',' ') }}</div>
+        </div>
+      </div>
+      <a class="logout-link" href="/logout">Log out</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="flex items-center gap-12">
+        {% block topbar_actions %}{% endblock %}
+      </div>
+    </div>
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+</script>
+{% block extra_js %}{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
